@@ -1,0 +1,458 @@
+import { defaultRolePermissions } from "@/lib/permissions";
+import type {
+  AiAssistantLog,
+  Artist,
+  ArtistCalendarEvent,
+  ArtistContactInfo,
+  ArtistContract,
+  AuditLogEntry,
+  Booking,
+  DirectMessage,
+  HubConfiguration,
+  HubTask,
+  Profile,
+  Release,
+  RolePermissionRecord,
+  RoyaltyEstimate,
+} from "@/lib/types";
+
+export const demoProfile: Profile = {
+  id: "00000000-0000-4000-8000-000000000001",
+  email: "owner@c2rmusic.com",
+  full_name: "C2R Owner Preview",
+  role: "owner",
+  approved: true,
+};
+
+export const demoArtistProfile: Profile = {
+  id: "00000000-0000-4000-8000-000000000099",
+  email: "nova@c2rmusic.com",
+  full_name: "Nova Lane",
+  role: "artist",
+  approved: true,
+  artist_memberships: [
+    {
+      artist_id: "10000000-0000-4000-8000-000000000001",
+      artists: { id: "10000000-0000-4000-8000-000000000001", name: "Nova Lane" },
+    },
+  ],
+};
+
+export const demoArtists: Artist[] = [
+  {
+    id: "10000000-0000-4000-8000-000000000001",
+    name: "Nova Lane",
+    legal_name: "Nova Lane",
+    genre: "Hip-Hop / R&B",
+    stage: "active",
+    bio: "Priority artist with an active release campaign.",
+    profile_image_path: null,
+    created_at: "2026-05-12T12:00:00.000Z",
+  },
+  {
+    id: "10000000-0000-4000-8000-000000000002",
+    name: "Kairo East",
+    legal_name: "Kairo East",
+    genre: "Alternative Hip-Hop",
+    stage: "development",
+    bio: "Development roster artist preparing the first single.",
+    profile_image_path: null,
+    created_at: "2026-06-01T12:00:00.000Z",
+  },
+];
+
+export const demoRolePermissions: RolePermissionRecord[] = Object.values(defaultRolePermissions).map(
+  (permission, index) => ({
+    ...permission,
+    updated_at: new Date(Date.UTC(2026, 5, 28 - index)).toISOString(),
+  }),
+);
+
+export const demoHubConfigurations: HubConfiguration[] = [
+  {
+    hub_key: "artist",
+    label: "Artist Hub",
+    description: "Artist-facing cards, release tables, and private schedule blocks.",
+    table_columns: ["release", "status", "date", "notes"],
+    form_fields: [
+      { key: "focus", label: "Focus note", type: "textarea", helper: "Short priority message for the artist." },
+      { key: "next_release", label: "Next release", type: "text", helper: "Visible on the portal home screen." },
+    ],
+    filters: [
+      { key: "status", label: "Status", options: ["All", "Draft", "Ready", "Live"] },
+    ],
+    updated_at: "2026-06-28T12:00:00.000Z",
+  },
+  {
+    hub_key: "management",
+    label: "Management Hub",
+    description: "Artist schedules, handoffs, approvals, and weekly priorities.",
+    table_columns: ["artist", "task", "status", "due_date"],
+    form_fields: [
+      { key: "priority", label: "Priority", type: "select", helper: "Use this to flag the week's most urgent work." },
+      { key: "artist_scope", label: "Artist scope", type: "text", helper: "Which artist or roster does this touch?" },
+    ],
+    filters: [
+      { key: "priority", label: "Priority", options: ["All", "Critical", "High", "Normal"] },
+    ],
+    updated_at: "2026-06-27T12:00:00.000Z",
+  },
+  {
+    hub_key: "release-ops",
+    label: "Release Hub",
+    description: "Metadata readiness, asset control, and launch delivery tracking.",
+    table_columns: ["title", "artist", "rights", "distribution"],
+    form_fields: [
+      { key: "release_notes", label: "Release notes", type: "textarea", helper: "Use for blockers, missing assets, or launch context." },
+      { key: "deadline", label: "Deadline", type: "date", helper: "Critical launch date for the team." },
+    ],
+    filters: [
+      { key: "readiness", label: "Readiness", options: ["All", "Needs review", "Ready", "Live"] },
+    ],
+    updated_at: "2026-06-26T12:00:00.000Z",
+  },
+  {
+    hub_key: "merch",
+    label: "Merch Hub",
+    description: "Clothing drops, physical music sales, bundles, inventory, storefront readiness, and fulfillment.",
+    table_columns: ["product", "category", "inventory", "sales_channel", "status"],
+    form_fields: [
+      { key: "product_name", label: "Product name", type: "text", helper: "Clothing item, bundle, vinyl, CD, or direct-to-fan offer." },
+      { key: "category", label: "Category", type: "select", helper: "Clothing, music sales, bundle, or storefront." },
+      { key: "inventory", label: "Inventory", type: "number", helper: "Available quantity or planned production run." },
+      { key: "sales_channel", label: "Sales channel", type: "text", helper: "Shopify, tour table, pop-up, preorder, or direct sale." },
+    ],
+    filters: [
+      { key: "category", label: "Category", options: ["All", "Clothing", "Music sales", "Bundles", "Storefront"] },
+      { key: "status", label: "Status", options: ["All", "Planning", "In production", "Live", "Fulfillment"] },
+    ],
+    updated_at: "2026-06-29T12:00:00.000Z",
+  },
+];
+
+export const demoAuditLogs: AuditLogEntry[] = [
+  {
+    id: "80000000-0000-4000-8000-000000000001",
+    actor_id: demoProfile.id,
+    actor_name: demoProfile.full_name,
+    action: "updated role permissions",
+    resource_type: "role_permissions",
+    resource_id: "manager",
+    hub_key: "admin",
+    details: { allowed_hubs: ["artist", "management", "release-ops", "tasks"] },
+    created_at: "2026-06-28T13:14:00.000Z",
+  },
+  {
+    id: "80000000-0000-4000-8000-000000000002",
+    actor_id: demoProfile.id,
+    actor_name: demoProfile.full_name,
+    action: "approved user",
+    resource_type: "profiles",
+    resource_id: demoArtistProfile.id,
+    hub_key: "admin",
+    details: { role: "artist", approved: true },
+    created_at: "2026-06-28T12:42:00.000Z",
+  },
+  {
+    id: "80000000-0000-4000-8000-000000000003",
+    actor_id: demoProfile.id,
+    actor_name: demoProfile.full_name,
+    action: "saved hub builder",
+    resource_type: "hub_configurations",
+    resource_id: "release-ops",
+    hub_key: "admin",
+    details: { columns: ["title", "artist", "rights", "distribution"] },
+    created_at: "2026-06-28T12:18:00.000Z",
+  },
+];
+
+export const demoAiAssistantLogs: AiAssistantLog[] = [
+  {
+    id: "81000000-0000-4000-8000-000000000001",
+    requester_id: demoProfile.id,
+    requester: { id: demoProfile.id, full_name: demoProfile.full_name },
+    prompt: "Improve the release description for Neon Weather and keep it premium.",
+    response_summary: "Suggested a concise launch-ready description with release date, mood, and value proposition.",
+    mode: "content",
+    requires_confirmation: false,
+    status: "applied",
+    confirmed_by: demoProfile.id,
+    confirmed_by_profile: { id: demoProfile.id, full_name: demoProfile.full_name },
+    confirmed_at: "2026-06-28T11:45:00.000Z",
+    created_at: "2026-06-28T11:42:00.000Z",
+  },
+  {
+    id: "81000000-0000-4000-8000-000000000002",
+    requester_id: demoProfile.id,
+    requester: { id: demoProfile.id, full_name: demoProfile.full_name },
+    prompt: "Why is my release page build slower after the new table? Explain the likely code problem.",
+    response_summary: "Suggested moving filters server-side, reducing client state, and memoizing the large release row map.",
+    mode: "debug",
+    requires_confirmation: false,
+    status: "suggested",
+    created_at: "2026-06-28T11:01:00.000Z",
+  },
+  {
+    id: "81000000-0000-4000-8000-000000000003",
+    requester_id: demoProfile.id,
+    requester: { id: demoProfile.id, full_name: demoProfile.full_name },
+    prompt: "Create a task list for the rights and distribution handoff.",
+    response_summary: "Generated a five-step checklist with owners, deadlines, and approval gates.",
+    mode: "workflow",
+    requires_confirmation: false,
+    status: "draft",
+    created_at: "2026-06-28T10:15:00.000Z",
+  },
+];
+
+export const demoReleases: Release[] = [
+  {
+    id: "20000000-0000-4000-8000-000000000001",
+    artist_id: demoArtists[0].id,
+    title: "Neon Weather",
+    release_type: "single",
+    release_date: "2026-07-18",
+    status: "rights_review",
+    distribution_status: "metadata_review",
+    rights_status: "in_review",
+    upc: "198765432109",
+    isrc: "US-C2R-26-00001",
+    songwriter: "Nova Lane, A. Reed",
+    producer: "Major North",
+    splits: "Nova Lane 50%, A. Reed 25%, Major North 25%",
+    cover_art_path: null,
+    estimated_streams: 125000,
+    royalty_rate: 0.004,
+    estimated_royalty: 500,
+    notes: "Awaiting final publishing confirmation.",
+    created_at: "2026-06-08T12:00:00.000Z",
+    updated_at: "2026-06-20T12:00:00.000Z",
+    artists: { id: demoArtists[0].id, name: demoArtists[0].name },
+  },
+  {
+    id: "20000000-0000-4000-8000-000000000002",
+    artist_id: demoArtists[1].id,
+    title: "No Signal",
+    release_type: "single",
+    release_date: "2026-08-08",
+    status: "submitted",
+    distribution_status: "not_started",
+    rights_status: "needs_review",
+    upc: null,
+    isrc: null,
+    songwriter: "Kairo East",
+    producer: "Kairo East, Juno Parks",
+    splits: "Draft pending",
+    cover_art_path: null,
+    estimated_streams: 50000,
+    royalty_rate: 0.0038,
+    estimated_royalty: 190,
+    notes: "Cover artwork and clean master due next week.",
+    created_at: "2026-06-18T12:00:00.000Z",
+    updated_at: "2026-06-18T12:00:00.000Z",
+    artists: { id: demoArtists[1].id, name: demoArtists[1].name },
+  },
+];
+
+export const demoTeam: Profile[] = [
+  demoProfile,
+  demoArtistProfile,
+  {
+    id: "30000000-0000-4000-8000-000000000001",
+    email: "manager@c2rmusic.com",
+    full_name: "Jordan Cole",
+    role: "manager",
+    approved: true,
+    artist_memberships: [
+      { artist_id: demoArtists[0].id, artists: { id: demoArtists[0].id, name: demoArtists[0].name } },
+      { artist_id: demoArtists[1].id, artists: { id: demoArtists[1].id, name: demoArtists[1].name } },
+    ],
+  },
+  {
+    id: "30000000-0000-4000-8000-000000000002",
+    email: "rights@c2rmusic.com",
+    full_name: "Taylor Brooks",
+    role: "rights_admin",
+    approved: true,
+  },
+  {
+    id: "30000000-0000-4000-8000-000000000003",
+    email: "distro@c2rmusic.com",
+    full_name: "Morgan West",
+    role: "distribution",
+    approved: true,
+  },
+  {
+    id: "30000000-0000-4000-8000-000000000004",
+    email: "production@c2rmusic.com",
+    full_name: "Riley Stone",
+    role: "production",
+    approved: true,
+  },
+];
+
+export const demoBookings: Booking[] = [
+  {
+    id: "35000000-0000-4000-8000-000000000001",
+    artist_id: demoArtists[0].id,
+    requested_by: demoArtistProfile.id,
+    assigned_to: demoTeam[4].id,
+    calendar_event_id: null,
+    booking_type: "studio_session",
+    title: "Neon Weather vocal pickup",
+    status: "scheduled",
+    preferred_date: "2026-06-24",
+    starts_at: "2026-06-24T18:00:00.000Z",
+    ends_at: "2026-06-24T22:00:00.000Z",
+    location: "C2R Studio A",
+    budget: 450,
+    deliverables: "Final lead vocal comp, doubles, and ad-lib passes.",
+    creative_brief: "Keep the session tight and focused on the final chorus lift.",
+    equipment: "U87 chain, low-latency vocal template, rough master reference.",
+    crew_notes: "Engineer plus A&R check-in at 8 PM.",
+    internal_notes: "Confirmed with artist manager.",
+    created_at: "2026-06-20T12:00:00.000Z",
+    updated_at: "2026-06-21T12:00:00.000Z",
+    artists: { id: demoArtists[0].id, name: demoArtists[0].name },
+    requester: { id: demoArtistProfile.id, full_name: demoArtistProfile.full_name },
+    assignee: { id: demoTeam[4].id, full_name: demoTeam[4].full_name },
+  },
+  {
+    id: "35000000-0000-4000-8000-000000000002",
+    artist_id: demoArtists[0].id,
+    requested_by: demoProfile.id,
+    assigned_to: demoTeam[4].id,
+    calendar_event_id: null,
+    booking_type: "photoshoot",
+    title: "DSP profile and press kit photos",
+    status: "confirmed",
+    preferred_date: "2026-06-27",
+    starts_at: "2026-06-27T15:00:00.000Z",
+    ends_at: "2026-06-27T18:00:00.000Z",
+    location: "Downtown studio",
+    budget: 900,
+    deliverables: "Twelve selects, three vertical crops, and one banner crop.",
+    creative_brief: "Premium black/gold styling with clean white editorial backdrop.",
+    equipment: "Two-light setup, seamless, wardrobe rack.",
+    crew_notes: "Photographer and creative director assigned.",
+    internal_notes: "Needs same-day selects for DSP upload.",
+    created_at: "2026-06-19T12:00:00.000Z",
+    updated_at: "2026-06-21T12:00:00.000Z",
+    artists: { id: demoArtists[0].id, name: demoArtists[0].name },
+    requester: { id: demoProfile.id, full_name: demoProfile.full_name },
+    assignee: { id: demoTeam[4].id, full_name: demoTeam[4].full_name },
+  },
+  {
+    id: "35000000-0000-4000-8000-000000000003",
+    artist_id: demoArtists[1].id,
+    requested_by: demoTeam[1].id,
+    assigned_to: null,
+    calendar_event_id: null,
+    booking_type: "video_shoot",
+    title: "No Signal performance visual",
+    status: "reviewing",
+    preferred_date: "2026-07-03",
+    starts_at: null,
+    ends_at: null,
+    location: "Warehouse set TBD",
+    budget: 1800,
+    deliverables: "One performance video, three vertical cutdowns, thumbnail stills.",
+    creative_brief: "Low-light performance world with practical LEDs and handheld camera movement.",
+    equipment: "Camera package, lighting kit, playback speaker, fogger.",
+    crew_notes: null,
+    internal_notes: "Confirm location and treatment before scheduling.",
+    created_at: "2026-06-22T12:00:00.000Z",
+    updated_at: "2026-06-23T12:00:00.000Z",
+    artists: { id: demoArtists[1].id, name: demoArtists[1].name },
+    requester: { id: demoTeam[1].id, full_name: demoTeam[1].full_name },
+    assignee: null,
+  },
+];
+
+export const demoRoyalties: RoyaltyEstimate[] = [
+  {
+    id: "40000000-0000-4000-8000-000000000001",
+    release_id: demoReleases[0].id,
+    platform: "Spotify",
+    streams: 125000,
+    rate_per_stream: 0.004,
+    gross_estimate: 500,
+    period_start: "2026-05-01",
+    period_end: "2026-05-31",
+    created_at: "2026-06-02T12:00:00.000Z",
+    releases: {
+      id: demoReleases[0].id,
+      title: demoReleases[0].title,
+      artist_id: demoArtists[0].id,
+      artists: { id: demoArtists[0].id, name: demoArtists[0].name },
+    },
+  },
+];
+
+export const demoHubTasks: HubTask[] = [
+  { id: "50000000-0000-4000-8000-000000000001", hub_key: "manager", title: "Confirm Nova Lane July availability", description: "Lock sessions, content dates, and release-week press holds.", artist_id: demoArtists[0].id, assigned_to: demoTeam[1].id, created_by: demoProfile.id, priority: "high", status: "in_progress", due_date: "2026-06-25", created_at: "2026-06-20T12:00:00.000Z", updated_at: "2026-06-21T12:00:00.000Z", artists: { id: demoArtists[0].id, name: demoArtists[0].name }, profiles: { id: demoTeam[1].id, full_name: demoTeam[1].full_name } },
+  { id: "50000000-0000-4000-8000-000000000002", hub_key: "mrla", title: "Clear Neon Weather publishing", description: "Confirm writer registrations and producer agreement before distribution delivery.", artist_id: demoArtists[0].id, release_id: demoReleases[0].id, assigned_to: demoTeam[2].id, created_by: demoProfile.id, priority: "critical", status: "waiting", due_date: "2026-06-24", created_at: "2026-06-19T12:00:00.000Z", updated_at: "2026-06-21T12:00:00.000Z", artists: { id: demoArtists[0].id, name: demoArtists[0].name }, profiles: { id: demoTeam[2].id, full_name: demoTeam[2].full_name }, releases: { id: demoReleases[0].id, title: demoReleases[0].title, rights_status: demoReleases[0].rights_status, distribution_status: demoReleases[0].distribution_status, status: demoReleases[0].status, release_date: demoReleases[0].release_date } },
+  { id: "50000000-0000-4000-8000-000000000003", hub_key: "release-ops", title: "Collect No Signal cover art", description: "Final square artwork and clean master are still missing.", artist_id: demoArtists[1].id, assigned_to: null, created_by: demoProfile.id, priority: "high", status: "todo", due_date: "2026-06-28", created_at: "2026-06-21T12:00:00.000Z", updated_at: "2026-06-21T12:00:00.000Z", artists: { id: demoArtists[1].id, name: demoArtists[1].name } },
+  { id: "50000000-0000-4000-8000-000000000004", hub_key: "production", title: "Assign photographer for artist press kit", description: "Confirm operator, location, shot list, and delivery deadline.", artist_id: demoArtists[1].id, assigned_to: null, created_by: demoProfile.id, priority: "normal", status: "todo", due_date: "2026-07-02", created_at: "2026-06-21T12:00:00.000Z", updated_at: "2026-06-21T12:00:00.000Z", artists: { id: demoArtists[1].id, name: demoArtists[1].name } },
+  { id: "50000000-0000-4000-8000-000000000005", hub_key: "sports", title: "Build next team broadcast calendar", description: "Add games, interviews, crew calls, and highlight deadlines.", artist_id: null, assigned_to: null, created_by: demoProfile.id, priority: "normal", status: "in_progress", due_date: "2026-06-30", created_at: "2026-06-18T12:00:00.000Z", updated_at: "2026-06-20T12:00:00.000Z" },
+];
+
+export const demoDirectMessages: DirectMessage[] = [
+  {
+    id: "55000000-0000-4000-8000-000000000001",
+    sender_id: demoTeam[1].id,
+    recipient_id: demoProfile.id,
+    body: "Nova Lane approved the updated release date. Can MRLA confirm publishing registration timing today?",
+    read_at: null,
+    created_at: "2026-06-23T13:10:00.000Z",
+    sender: demoTeam[1],
+    recipient: demoProfile,
+  },
+  {
+    id: "55000000-0000-4000-8000-000000000002",
+    sender_id: demoProfile.id,
+    recipient_id: demoTeam[2].id,
+    body: "Please review the Neon Weather split note in the release file. I want the manager handoff cleared before distro delivery.",
+    read_at: "2026-06-23T14:05:00.000Z",
+    created_at: "2026-06-23T13:40:00.000Z",
+    sender: demoProfile,
+    recipient: demoTeam[2],
+  },
+  {
+    id: "55000000-0000-4000-8000-000000000003",
+    sender_id: demoTeam[2].id,
+    recipient_id: demoProfile.id,
+    body: "Got it. I am confirming the producer agreement and will update the MRLA queue this afternoon.",
+    read_at: null,
+    created_at: "2026-06-23T14:22:00.000Z",
+    sender: demoTeam[2],
+    recipient: demoProfile,
+  },
+  {
+    id: "55000000-0000-4000-8000-000000000004",
+    sender_id: demoTeam[3].id,
+    recipient_id: demoProfile.id,
+    body: "Distribution can ingest cover art as soon as the clean master lands in catalog.",
+    read_at: "2026-06-23T16:20:00.000Z",
+    created_at: "2026-06-23T16:00:00.000Z",
+    sender: demoTeam[3],
+    recipient: demoProfile,
+  },
+];
+
+export const demoArtistCalendarEvents: ArtistCalendarEvent[] = [
+  { id: "60000000-0000-4000-8000-000000000001", artist_id: demoArtists[0].id, title: "Studio session", event_type: "session", starts_at: "2026-06-24T18:00:00.000Z", ends_at: "2026-06-24T22:00:00.000Z", location: "C2R Studio A", notes: "Final vocal comp for Neon Weather.", created_by: demoProfile.id, created_at: "2026-06-18T12:00:00.000Z", updated_at: "2026-06-18T12:00:00.000Z" },
+  { id: "60000000-0000-4000-8000-000000000002", artist_id: demoArtists[0].id, title: "Press photos", event_type: "content", starts_at: "2026-06-27T15:00:00.000Z", ends_at: "2026-06-27T18:00:00.000Z", location: "Downtown studio", notes: "Cover press kit and DSP profile selects.", created_by: demoProfile.id, created_at: "2026-06-18T12:00:00.000Z", updated_at: "2026-06-18T12:00:00.000Z" },
+  { id: "60000000-0000-4000-8000-000000000003", artist_id: demoArtists[0].id, title: "Unavailable", event_type: "unavailable", starts_at: "2026-06-29T00:00:00.000Z", ends_at: "2026-06-30T23:59:00.000Z", location: null, notes: "Personal hold.", created_by: demoProfile.id, created_at: "2026-06-20T12:00:00.000Z", updated_at: "2026-06-20T12:00:00.000Z" },
+  { id: "60000000-0000-4000-8000-000000000004", artist_id: demoArtists[1].id, title: "Cover art deadline", event_type: "deadline", starts_at: "2026-06-28T17:00:00.000Z", ends_at: null, location: null, notes: "Final 3000x3000 artwork due to release ops.", created_by: demoProfile.id, created_at: "2026-06-21T12:00:00.000Z", updated_at: "2026-06-21T12:00:00.000Z" },
+];
+
+export const demoArtistContacts: ArtistContactInfo[] = [
+  { artist_id: demoArtists[0].id, artist_email: "nova@example.com", artist_phone: "(404) 555-0142", manager_name: "Jordan Cole", manager_email: "manager@c2rmusic.com", manager_phone: "(404) 555-0118", emergency_contact: "Avery Lane · (404) 555-0186", mailing_address: "Atlanta, GA", preferred_contact: "Manager first, then artist by text", instagram: "@novalane", tiktok: "@novalane", website: "https://example.com/nova", updated_by: demoProfile.id, updated_at: "2026-06-20T12:00:00.000Z" },
+  { artist_id: demoArtists[1].id, artist_email: "kairo@example.com", artist_phone: "(678) 555-0177", manager_name: "Jordan Cole", manager_email: "manager@c2rmusic.com", manager_phone: "(404) 555-0118", emergency_contact: null, mailing_address: "Decatur, GA", preferred_contact: "Email manager", instagram: "@kairoeast", tiktok: "@kairoeast", website: null, updated_by: demoProfile.id, updated_at: "2026-06-21T12:00:00.000Z" },
+];
+
+export const demoArtistContracts: ArtistContract[] = [
+  { id: "70000000-0000-4000-8000-000000000001", artist_id: demoArtists[0].id, title: "C2R Artist Services Agreement", contract_type: "artist_agreement", status: "signed", counterparty: "C2R Music LLC", effective_date: "2026-01-15", expiration_date: "2028-01-14", file_path: "", file_url: null, notes: "Executed agreement stored in production after Supabase connection.", uploaded_by: demoProfile.id, created_at: "2026-01-15T12:00:00.000Z", updated_at: "2026-01-15T12:00:00.000Z" },
+  { id: "70000000-0000-4000-8000-000000000002", artist_id: demoArtists[1].id, title: "Single Distribution Term Sheet", contract_type: "distribution", status: "review", counterparty: "C2R Distribution", effective_date: null, expiration_date: null, file_path: "", file_url: null, notes: "Awaiting artist review.", uploaded_by: demoProfile.id, created_at: "2026-06-18T12:00:00.000Z", updated_at: "2026-06-20T12:00:00.000Z" },
+];
